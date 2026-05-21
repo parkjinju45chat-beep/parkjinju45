@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>오늘의 사주 운세</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", Arial, sans-serif;
+      background: linear-gradient(135deg, #171323, #342750, #65405f);
+      color: #241c2f;
+      min-height: 100vh;
+    }
+    .app { width: min(1100px, 94%); margin: 0 auto; padding: 28px 0 52px; }
+    .hero { color: white; text-align: center; margin-bottom: 22px; }
+    .hero h1 { margin: 0 0 8px; font-size: clamp(30px, 5vw, 48px); letter-spacing: -0.05em; }
+    .hero p { margin: 0 auto; max-width: 720px; opacity: 0.84; line-height: 1.65; font-size: 15px; }
+    .card {
+      background: rgba(255,255,255,0.95);
+      border: 1px solid rgba(255,255,255,0.35);
+      border-radius: 24px;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.23);
+      padding: 24px;
+      backdrop-filter: blur(16px);
+      margin-bottom: 18px;
+    }
+    .hidden { display: none !important; }
+    .section-title { margin: 0 0 14px; font-size: 22px; letter-spacing: -0.04em; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    label { display: block; font-size: 13px; font-weight: 800; color: #594b67; margin-bottom: 7px; }
+    input, select {
+      width: 100%; border: 1px solid #ddd5e8; border-radius: 14px; padding: 13px 14px;
+      font-size: 15px; background: white; outline: none;
+    }
+    input:focus, select:focus { border-color: #8d62c4; box-shadow: 0 0 0 4px rgba(141,98,196,0.14); }
+    button {
+      border: none; border-radius: 15px; padding: 13px 16px; font-size: 15px; font-weight: 900;
+      cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+    button:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(70,45,110,0.2); }
+    .primary { background: linear-gradient(135deg, #6f4bb2, #b15d8a); color: white; width: 100%; margin-top: 14px; }
+    .secondary { background: #eee7f6; color: #4b336c; }
+    .danger { background: #ffe7ea; color: #b22234; }
+    .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: 999px; background: #f1e9fb; color: #4f3674; font-weight: 900; font-size: 13px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .topbar h2 { margin: 0; font-size: 22px; letter-spacing: -0.03em; }
+    .small { color: #746283; font-size: 13px; line-height: 1.65; }
+    .notice { border-radius: 16px; padding: 13px 14px; background: #f8f4ff; border: 1px solid #e6daf3; color: #574269; line-height: 1.65; font-size: 14px; margin-top: 12px; }
+    .myeongsik { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 14px; }
+    .pillar { border-radius: 20px; background: linear-gradient(180deg, #f7f1ff, #fff); border: 1px solid #eadff5; padding: 15px 12px; text-align: center; }
+    .pillar .name { font-size: 13px; color: #746283; font-weight: 900; margin-bottom: 8px; }
+    .pillar .ganji-ko { font-size: 28px; font-weight: 950; color: #2f2140; letter-spacing: -0.02em; }
+    .pillar .ganji-hanja { font-size: 28px; font-weight: 950; color: #5a3c7d; margin-top: 2px; }
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .stem-branch { background: #fff; border: 1px solid #eee5f8; border-radius: 14px; padding: 10px 8px; }
+    .stem-branch b { display: block; font-size: 12px; color: #746283; margin-bottom: 4px; }
+    .stem-branch span { display: block; font-size: 16px; font-weight: 900; }
+    .tengod { display: inline-flex; margin-bottom: 6px; padding: 4px 8px; border-radius: 999px; background: #f0e7f8; color: #5a3c7d; font-size: 12px; font-weight: 950; }
+    .element { font-size: 12px; color: #6d5b7e; margin-top: 4px; }
+    .fortune-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .fortune-card { border-radius: 20px; padding: 18px; border: 1px solid #eadff5; background: linear-gradient(135deg, #fff, #fbf7ff); }
+    .fortune-card h3 { margin: 0 0 8px; font-size: 18px; letter-spacing: -0.03em; }
+    .fortune-card p { margin: 0; color: #564865; line-height: 1.65; font-size: 14px; }
+    .score { display: inline-flex; align-items: center; justify-content: center; min-width: 54px; padding: 7px 10px; margin-bottom: 10px; border-radius: 999px; background: #efe6fb; color: #4f3674; font-weight: 950; }
+    .flow-box { border-radius: 22px; padding: 18px; background: linear-gradient(135deg, #fff7e9, #f4ecff); border: 1px solid #eadff5; }
+    .bar-wrap { display: grid; gap: 9px; margin-top: 12px; }
+    .bar-row { display: grid; grid-template-columns: 42px 1fr 34px; gap: 8px; align-items: center; font-size: 13px; color: #5d4b6b; font-weight: 800; }
+    .bar { height: 11px; border-radius: 999px; background: #eee6f5; overflow: hidden; }
+    .bar span { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #6f4bb2, #b15d8a); }
+    .tag-wrap { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .tag { padding: 8px 10px; border-radius: 999px; background: #fff; border: 1px solid #e8def4; color: #5a4370; font-size: 13px; font-weight: 850; }
+    table { width: 100%; border-collapse: collapse; overflow: hidden; border-radius: 16px; font-size: 14px; }
+    th, td { padding: 12px 10px; border-bottom: 1px solid #eee7f5; text-align: left; }
+    th { color: #5a4370; background: #f7f1ff; }
+    td { color: #382b47; background: #fff; }
+    @media (max-width: 780px) {
+      .grid, .grid.three, .grid.four, .fortune-grid { grid-template-columns: 1fr; }
+      .myeongsik { grid-template-columns: repeat(2, 1fr); }
+      .card { padding: 20px; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero">
+      <h1>오늘의 사주 운세</h1>
+      <p>이름과 생년월일시를 입력하면 사주명식을 천간·지지·한자로 확인하고, 오늘의 연운·월운·일운·시운과 겹쳐 여러 측면의 하루 운세를 봅니다.</p>
+    </section>
+
+    <section id="loginPage" class="card">
+      <h2 class="section-title">로그인</h2>
+      <p class="small">이름과 사주 계산용 출생정보를 입력해야 로그인됩니다. 로그아웃하지 않으면 브라우저 저장소에 로그인 상태가 유지됩니다.</p>
+      <div class="grid">
+        <div><label for="name">이름</label><input id="name" type="text" placeholder="예: 박진주" /></div>
+        <div><label for="country">출생 국가 / 시간대</label><select id="country"><option value="KST">대한민국 KST</option></select></div>
+      </div>
+      <div class="grid three" style="margin-top:14px;">
+        <div><label for="birthYear">출생연도</label><input id="birthYear" type="number" placeholder="예: 2001" /></div>
+        <div><label for="birthMonth">출생월</label><input id="birthMonth" type="number" min="1" max="12" placeholder="1~12" /></div>
+        <div><label for="birthDay">출생일</label><input id="birthDay" type="number" min="1" max="31" placeholder="1~31" /></div>
+      </div>
+      <div class="grid" style="margin-top:14px;">
+        <div><label for="birthHour">출생시간</label><input id="birthHour" type="number" min="0" max="23" placeholder="0~23" /></div>
+        <div><label for="birthMinute">출생분</label><input id="birthMinute" type="number" min="0" max="59" placeholder="0~59" value="0" /></div>
+      </div>
+      <button class="primary" onclick="login()">사주 입력 후 로그인</button>
+      <div class="notice">※ 과제용 단일 HTML이므로 절기 시각은 고정 근사값입니다. 실제 명리 프로그램처럼 매년 달라지는 정확한 절입 시각과 대운 계산까지 정밀 반영한 구조는 아닙니다. 다만 시주는 사용자가 제시한 앱과 맞추기 위해 30분 보정 구간으로 계산합니다.</div>
+    </section>
+
+    <section id="homePage" class="hidden">
+      <div class="card">
+        <div class="topbar">
+          <h2><span id="userNameView"></span>님의 사주명식</h2>
+          <button class="danger" onclick="logout()">로그아웃</button>
+        </div>
+        <div class="row">
+          <span class="pill" id="birthInfoView"></span>
+          <span class="pill" id="alarmInfoView"></span>
+          <span class="pill" id="dayMasterView"></span>
+        </div>
+        <div class="myeongsik" id="myeongsikView"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">오늘 들어온 시간 기운</h2>
+        <p class="small">오늘의 연운·월운·일운·시운을 계산해 원래 사주와 겹쳐 해석합니다.</p>
+        <div class="myeongsik" id="todayFlowView"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">오행 균형</h2>
+        <div class="grid">
+          <div class="flow-box">
+            <b>내 사주 원국 오행</b>
+            <div class="bar-wrap" id="natalElementBars"></div>
+          </div>
+          <div class="flow-box">
+            <b>오늘 기운을 더한 오행</b>
+            <div class="bar-wrap" id="totalElementBars"></div>
+          </div>
+        </div>
+        <div class="tag-wrap" id="interactionTags"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">오늘의 운세</h2>
+        <div class="fortune-grid" id="fortuneView"></div>
+        <button class="secondary" style="margin-top:14px;" onclick="renderFortune()">현재 시각 기준으로 다시 보기</button>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">알림 설정</h2>
+        <p class="small">시간을 따로 정하지 않으면 오전 8시에 오늘의 운세 알림이 예약됩니다. 브라우저 알림 권한을 허용해야 작동합니다.</p>
+        <div class="grid">
+          <div><label for="alarmTime">알림 시간</label><input id="alarmTime" type="time" value="08:00" /></div>
+          <div style="display:flex; align-items:end;"><button class="primary" style="margin-top:0;" onclick="saveAlarmTime()">알림 시간 저장</button></div>
+        </div>
+        <div class="notice" id="notificationStatus"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="section-title">해석 기준 요약</h2>
+        <table>
+          <thead><tr><th>구분</th><th>기준</th></tr></thead>
+          <tbody>
+            <tr><td>원국</td><td>태어난 연·월·일·시의 천간과 지지 8글자</td></tr>
+            <tr><td>오늘 운세</td><td>오늘의 연운·월운·일운·시운을 원국과 겹쳐 오행 보완, 과잉, 십성, 합·충을 단순 해석</td></tr>
+            <tr><td>일간</td><td>일주의 천간을 나 자신으로 보고, 오늘의 기운이 나에게 어떤 역할을 하는지 판단</td></tr>
+            <tr><td>시주</td><td>제시된 앱 결과와 맞추기 위해 子 23:30~01:30, 酉 17:30~19:30 방식으로 계산</td></tr>
+            <tr><td>주의</td><td>재미와 과제 목적의 간이 해석이며 전문 감정과 동일하지 않음</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "sajuUserLoginData_v2";
+
+    const elements = ["목", "화", "토", "금", "수"];
+    const elementHanja = { 목: "木", 화: "火", 토: "土", 금: "金", 수: "水" };
+    const generateMap = { 목: "화", 화: "토", 토: "금", 금: "수", 수: "목" };
+    const controlMap = { 목: "토", 토: "수", 수: "화", 화: "금", 금: "목" };
+
+    const stems = [
+      { ko: "갑", hanja: "甲", element: "목", yinYang: "양" },
+      { ko: "을", hanja: "乙", element: "목", yinYang: "음" },
+      { ko: "병", hanja: "丙", element: "화", yinYang: "양" },
+      { ko: "정", hanja: "丁", element: "화", yinYang: "음" },
+      { ko: "무", hanja: "戊", element: "토", yinYang: "양" },
+      { ko: "기", hanja: "己", element: "토", yinYang: "음" },
+      { ko: "경", hanja: "庚", element: "금", yinYang: "양" },
+      { ko: "신", hanja: "辛", element: "금", yinYang: "음" },
+      { ko: "임", hanja: "壬", element: "수", yinYang: "양" },
+      { ko: "계", hanja: "癸", element: "수", yinYang: "음" }
+    ];
+
+    const branches = [
+      { ko: "자", hanja: "子", element: "수", yinYang: "양", animal: "쥐" },
+      { ko: "축", hanja: "丑", element: "토", yinYang: "음", animal: "소" },
+      { ko: "인", hanja: "寅", element: "목", yinYang: "양", animal: "호랑이" },
+      { ko: "묘", hanja: "卯", element: "목", yinYang: "음", animal: "토끼" },
+      { ko: "진", hanja: "辰", element: "토", yinYang: "양", animal: "용" },
+      { ko: "사", hanja: "巳", element: "화", yinYang: "음", animal: "뱀" },
+      { ko: "오", hanja: "午", element: "화", yinYang: "양", animal: "말" },
+      { ko: "미", hanja: "未", element: "토", yinYang: "음", animal: "양" },
+      { ko: "신", hanja: "申", element: "금", yinYang: "양", animal: "원숭이" },
+      { ko: "유", hanja: "酉", element: "금", yinYang: "음", animal: "닭" },
+      { ko: "술", hanja: "戌", element: "토", yinYang: "양", animal: "개" },
+      { ko: "해", hanja: "亥", element: "수", yinYang: "음", animal: "돼지" }
+    ];
+
+    const monthBranches = ["인", "묘", "진", "사", "오", "미", "신", "유", "술", "해", "자", "축"];
+    const solarTerms = [
+      { branch: "축", month: 1, day: 5, name: "소한" },
+      { branch: "인", month: 2, day: 4, name: "입춘" },
+      { branch: "묘", month: 3, day: 6, name: "경칩" },
+      { branch: "진", month: 4, day: 5, name: "청명" },
+      { branch: "사", month: 5, day: 6, name: "입하" },
+      { branch: "오", month: 6, day: 6, name: "망종" },
+      { branch: "미", month: 7, day: 7, name: "소서" },
+      { branch: "신", month: 8, day: 8, name: "입추" },
+      { branch: "유", month: 9, day: 8, name: "백로" },
+      { branch: "술", month: 10, day: 8, name: "한로" },
+      { branch: "해", month: 11, day: 7, name: "입동" },
+      { branch: "자", month: 12, day: 7, name: "대설" }
+    ];
+
+    const branchClash = { 자: "오", 오: "자", 축: "미", 미: "축", 인: "신", 신: "인", 묘: "유", 유: "묘", 진: "술", 술: "진", 사: "해", 해: "사" };
+    const stemCombine = { 갑: "기", 기: "갑", 을: "경", 경: "을", 병: "신", 신: "병", 정: "임", 임: "정", 무: "계", 계: "무" };
+
+    function mod(n, m) { return ((n % m) + m) % m; }
+    function pad(n) { return String(n).padStart(2, "0"); }
+    function ganjiFromIndex(index) {
+      const stemIndex = mod(index, 10);
+      const branchIndex = mod(index, 12);
+      return makePillar(stemIndex, branchIndex);
+    }
+    function makePillar(stemIndex, branchIndex, extra) {
+      const stem = stems[stemIndex];
+      const branch = branches[branchIndex];
+      return {
+        ganjiKo: stem.ko + branch.ko,
+        ganjiHanja: stem.hanja + branch.hanja,
+        stem, branch, stemIndex, branchIndex,
+        extra: extra || ""
+      };
+    }
+    function isBeforeIpchun(year, month, day, hour, minute) {
+      const birth = new Date(year, month - 1, day, hour, minute);
+      const ipchun = new Date(year, 1, 4, 0, 0);
+      return birth < ipchun;
+    }
+    function getYearPillar(year, month, day, hour, minute) {
+      const sajuYear = isBeforeIpchun(year, month, day, hour, minute) ? year - 1 : year;
+      const index = mod(sajuYear - 1984, 60);
+      const p = ganjiFromIndex(index);
+      p.extra = sajuYear + "년 기준";
+      return p;
+    }
+    function getMonthBranch(month, day) {
+      let selected = solarTerms[0];
+      for (const term of solarTerms) {
+        if (month > term.month || (month === term.month && day >= term.day)) selected = term;
+      }
+      return selected;
+    }
+    function getMonthPillar(yearStemIndex, month, day) {
+      const term = getMonthBranch(month, day);
+      const branchOrder = monthBranches.indexOf(term.branch);
+      const startStemByYearStem = { 0: 2, 5: 2, 1: 4, 6: 4, 2: 6, 7: 6, 3: 8, 8: 8, 4: 0, 9: 0 };
+      const stemIndex = mod(startStemByYearStem[yearStemIndex] + branchOrder, 10);
+      const branchIndex = branches.findIndex(b => b.ko === term.branch);
+      return makePillar(stemIndex, branchIndex, term.name + " 기준");
+    }
+    function getDayPillar(year, month, day) {
+      const base = Date.UTC(1984, 0, 31, 12, 0, 0); // 갑자일 기준. 2000-10-19이 경술일로 나오도록 보정
+      const target = Date.UTC(year, month - 1, day, 12, 0, 0);
+      const diffDays = Math.floor((target - base) / 86400000);
+      return ganjiFromIndex(diffDays);
+    }
+    function getHourBranchIndex(hour, minute) {
+      // 사용자가 제시한 앱 명식에 맞춘 시주 구간.
+      // 일반 표의 17~19/19~21이 아니라, 30분 보정 기준으로 계산한다.
+      // 자시 23:30~01:30, 축시 01:30~03:30 ... 유시 17:30~19:30, 술시 19:30~21:30.
+      const total = hour * 60 + (minute || 0);
+      if (total >= 1410 || total < 90) return 0;    // 자
+      if (total >= 90 && total < 210) return 1;     // 축
+      if (total >= 210 && total < 330) return 2;    // 인
+      if (total >= 330 && total < 450) return 3;    // 묘
+      if (total >= 450 && total < 570) return 4;    // 진
+      if (total >= 570 && total < 690) return 5;    // 사
+      if (total >= 690 && total < 810) return 6;    // 오
+      if (total >= 810 && total < 930) return 7;    // 미
+      if (total >= 930 && total < 1050) return 8;   // 신
+      if (total >= 1050 && total < 1170) return 9;  // 유
+      if (total >= 1170 && total < 1290) return 10; // 술
+      return 11;                                    // 해
+    }
+    function getHourPillar(dayStemIndex, hour, minute) {
+      const branchIndex = getHourBranchIndex(hour, minute);
+      const startStemByDayStem = { 0: 0, 5: 0, 1: 2, 6: 2, 2: 4, 7: 4, 3: 6, 8: 6, 4: 8, 9: 8 };
+      const stemIndex = mod(startStemByDayStem[dayStemIndex] + branchIndex, 10);
+      return makePillar(stemIndex, branchIndex, branches[branchIndex].ko + "시");
+    }
+    function calculateSaju(data) {
+      const year = getYearPillar(data.birthYear, data.birthMonth, data.birthDay, data.birthHour, data.birthMinute);
+      const month = getMonthPillar(year.stemIndex, data.birthMonth, data.birthDay);
+      const day = getDayPillar(data.birthYear, data.birthMonth, data.birthDay);
+      const hour = getHourPillar(day.stemIndex, data.birthHour, data.birthMinute);
+      return { year, month, day, hour };
+    }
+    function calculateTodayFlow(date) {
+      const y = date.getFullYear();
+      const m = date.getMonth() + 1;
+      const d = date.getDate();
+      const h = date.getHours();
+      const min = date.getMinutes();
+      const year = getYearPillar(y, m, d, h, min);
+      const month = getMonthPillar(year.stemIndex, m, d);
+      const day = getDayPillar(y, m, d);
+      const hour = getHourPillar(day.stemIndex, h, min);
+      return { year, month, day, hour };
+    }
+    function validateDate(year, month, day, hour, minute) {
+      if (!year || !month || !day || hour === null || hour === undefined || minute === null || minute === undefined) return false;
+      if (month < 1 || month > 12 || day < 1 || day > 31 || hour < 0 || hour > 23 || minute < 0 || minute > 59) return false;
+      const d = new Date(year, month - 1, day);
+      return d.getFullYear() === year && d.getMonth() === month - 1 && d.getDate() === day;
+    }
+    function login() {
+      const name = document.getElementById("name").value.trim();
+      const birthYear = Number(document.getElementById("birthYear").value);
+      const birthMonth = Number(document.getElementById("birthMonth").value);
+      const birthDay = Number(document.getElementById("birthDay").value);
+      const birthHour = Number(document.getElementById("birthHour").value);
+      const birthMinute = Number(document.getElementById("birthMinute").value || 0);
+      const timezone = document.getElementById("country").value;
+      if (!name) { alert("이름을 입력해야 로그인할 수 있습니다."); return; }
+      if (!validateDate(birthYear, birthMonth, birthDay, birthHour, birthMinute)) { alert("출생연월일시를 올바르게 입력하세요."); return; }
+      const userData = { name, birthYear, birthMonth, birthDay, birthHour, birthMinute, timezone, alarmTime: "08:00", loginAt: new Date().toISOString() };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(userData));
+      renderApp();
+    }
+    function logout() { localStorage.removeItem(STORAGE_KEY); location.reload(); }
+    function loadUser() {
+      const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem("sajuUserLoginData_v1");
+      if (!raw) return null;
+      try {
+        const user = JSON.parse(raw);
+        if (!user.alarmTime) user.alarmTime = "08:00";
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(user));
+        return user;
+      } catch (e) { localStorage.removeItem(STORAGE_KEY); return null; }
+    }
+    function saveUser(data) { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+
+    function pillarHtml(label, pillar, dayMasterStem) {
+      const stemTenGod = getTenGod(dayMasterStem, pillar.stem);
+      const branchTenGod = getTenGod(dayMasterStem, pillar.branch);
+      return `
+        <div class="pillar">
+          <div class="name">${label}${pillar.extra ? " · " + pillar.extra : ""}</div>
+          <div class="ganji-ko">${pillar.ganjiKo}</div>
+          <div class="ganji-hanja">${pillar.ganjiHanja}</div>
+          <div class="split">
+            <div class="stem-branch">
+              <b>천간</b><em class="tengod">${stemTenGod}</em><span>${pillar.stem.ko} ${pillar.stem.hanja}</span>
+              <div class="element">${pillar.stem.yinYang}${pillar.stem.element} · ${elementHanja[pillar.stem.element]}</div>
+            </div>
+            <div class="stem-branch">
+              <b>지지</b><em class="tengod">${branchTenGod}</em><span>${pillar.branch.ko} ${pillar.branch.hanja}</span>
+              <div class="element">${pillar.branch.yinYang}${pillar.branch.element} · ${elementHanja[pillar.branch.element]} · ${pillar.branch.animal}</div>
+            </div>
+          </div>
+        </div>`;
+    }
+    function renderPillars(targetId, pillars, dayMasterStem) {
+      const labels = ["연주", "월주", "일주", "시주"];
+      const values = [pillars.year, pillars.month, pillars.day, pillars.hour];
+      const standardStem = dayMasterStem || pillars.day.stem;
+      document.getElementById(targetId).innerHTML = values.map((p, i) => pillarHtml(labels[i], p, standardStem)).join("");
+    }
+    function countElements(pillars) {
+      const counts = { 목: 0, 화: 0, 토: 0, 금: 0, 수: 0 };
+      [pillars.year, pillars.month, pillars.day, pillars.hour].forEach(p => {
+        counts[p.stem.element] += 1;
+        counts[p.branch.element] += 1;
+      });
+      return counts;
+    }
+    function addCounts(a, b) {
+      const result = {};
+      elements.forEach(e => result[e] = (a[e] || 0) + (b[e] || 0));
+      return result;
+    }
+    function renderBars(targetId, counts, maxValue) {
+      document.getElementById(targetId).innerHTML = elements.map(e => {
+        const value = counts[e] || 0;
+        const width = Math.min(100, Math.round(value / maxValue * 100));
+        return `<div class="bar-row"><div>${e}${elementHanja[e]}</div><div class="bar"><span style="width:${width}%"></span></div><div>${value}</div></div>`;
+      }).join("");
+    }
+    function relationToDayMaster(dayElement, targetElement) {
+      if (targetElement === dayElement) return { key: "비겁", label: "나와 같은 기운", meaning: "자기주장, 경쟁, 독립성" };
+      if (generateMap[dayElement] === targetElement) return { key: "식상", label: "내가 밖으로 표현하는 기운", meaning: "표현, 실행, 창작, 말" };
+      if (controlMap[dayElement] === targetElement) return { key: "재성", label: "내가 다루는 현실 기운", meaning: "돈, 결과, 실리, 관리" };
+      if (controlMap[targetElement] === dayElement) return { key: "관성", label: "나를 규율하는 기운", meaning: "책임, 규칙, 압박, 시험" };
+      return { key: "인성", label: "나를 도와주는 기운", meaning: "학습, 보호, 회복, 이해" };
+    }
+    function getTenGod(dayStem, target) {
+      const samePolarity = dayStem.yinYang === target.yinYang;
+      if (dayStem.element === target.element) return samePolarity ? "비견" : "겁재";
+      if (generateMap[dayStem.element] === target.element) return samePolarity ? "식신" : "상관";
+      if (controlMap[dayStem.element] === target.element) return samePolarity ? "편재" : "정재";
+      if (controlMap[target.element] === dayStem.element) return samePolarity ? "편관" : "정관";
+      return samePolarity ? "편인" : "정인";
+    }
+    function getInteractions(natal, today) {
+      const tags = [];
+      const natalPillars = [natal.year, natal.month, natal.day, natal.hour];
+      const todayPillars = [today.year, today.month, today.day, today.hour];
+      const dayMaster = natal.day.stem;
+      const todayDayStem = today.day.stem;
+      const rel = relationToDayMaster(dayMaster.element, todayDayStem.element);
+      tags.push(`오늘 일간 ${todayDayStem.ko}${todayDayStem.hanja}은 내 일간 기준 ${rel.key} · ${rel.meaning}`);
+      natalPillars.forEach(np => {
+        todayPillars.forEach(tp => {
+          if (branchClash[np.branch.ko] === tp.branch.ko) tags.push(`${np.branch.ko}${np.branch.hanja} ↔ ${tp.branch.ko}${tp.branch.hanja} 충: 변화·마찰 주의`);
+          if (stemCombine[np.stem.ko] === tp.stem.ko) tags.push(`${np.stem.ko}${np.stem.hanja} + ${tp.stem.ko}${tp.stem.hanja} 합: 협력·연결성 증가`);
+        });
+      });
+      return [...new Set(tags)].slice(0, 8);
+    }
+    function scoreClamp(n) { return Math.max(45, Math.min(96, Math.round(n))); }
+    function buildFortune(user, natal, today) {
+      const natalCounts = countElements(natal);
+      const todayCounts = countElements(today);
+      const totalCounts = addCounts(natalCounts, todayCounts);
+      const dayElement = natal.day.stem.element;
+      const todayElement = today.day.stem.element;
+      const rel = relationToDayMaster(dayElement, todayElement);
+      const missing = elements.filter(e => natalCounts[e] <= 0);
+      const weak = elements.filter(e => natalCounts[e] <= 1);
+      const strong = elements.filter(e => natalCounts[e] >= 3);
+      const clashCount = getInteractions(natal, today).filter(t => t.includes("충")).length;
+      const combineCount = getInteractions(natal, today).filter(t => t.includes("합")).length;
+      const todayFillsWeak = weak.includes(todayElement);
+      const todayOverStrong = strong.includes(todayElement);
+      const base = 70 + (todayFillsWeak ? 8 : 0) - (todayOverStrong ? 6 : 0) - clashCount * 4 + combineCount * 2;
+
+      let totalText = `오늘은 ${today.day.ganjiKo}(${today.day.ganjiHanja}) 일진입니다. 내 일간 ${natal.day.stem.ko}${natal.day.stem.hanja}(${natal.day.stem.element}${elementHanja[natal.day.stem.element]}) 기준으로 오늘 일간은 ${rel.key}에 해당하므로 ${rel.meaning} 쪽이 하루의 중심 테마가 됩니다.`;
+      if (todayFillsWeak) totalText += ` 특히 원국에서 약한 ${todayElement}${elementHanja[todayElement]} 기운이 들어와 보완 작용이 있습니다.`;
+      if (todayOverStrong) totalText += ` 다만 이미 강한 ${todayElement}${elementHanja[todayElement]} 기운이 더해져 과잉 반응은 조심해야 합니다.`;
+      if (clashCount > 0) totalText += ` 지지 충이 보여 일정 변경, 말실수, 감정 충돌에 주의가 필요합니다.`;
+
+      const studyBonus = rel.key === "인성" ? 12 : rel.key === "관성" ? 9 : rel.key === "식상" ? 5 : 0;
+      const moneyBonus = rel.key === "재성" ? 13 : rel.key === "식상" ? 6 : rel.key === "관성" ? 4 : 0;
+      const relationBonus = combineCount * 4 - clashCount * 6 + (today.element === "수" ? 3 : 0);
+      const healthPenalty = strong.length * 2 + (todayOverStrong ? 8 : 0) + clashCount * 3;
+      const focusBonus = rel.key === "관성" ? 10 : rel.key === "인성" ? 8 : rel.key === "비겁" ? 2 : 0;
+
+      const fortunes = [
+        { title: "총운", score: scoreClamp(base), text: totalText },
+        { title: "학업·업무운", score: scoreClamp(base + studyBonus), text: rel.key === "인성" ? "이해력과 흡수력이 살아나는 흐름입니다. 새로운 내용을 외우기보다 구조화해서 정리하면 효율이 좋습니다." : rel.key === "관성" ? "압박감은 있지만 시험, 과제, 마감처럼 기준이 분명한 일에 유리합니다. 체크리스트 방식이 좋습니다." : rel.key === "식상" ? "알고 있는 내용을 말하거나 써보는 데 유리합니다. 문제풀이 과정 설명, 발표, 글 정리에 좋습니다." : "혼자 밀어붙이는 힘은 있으나 집중이 분산될 수 있습니다. 한 과목이나 한 과제만 정해 깊게 처리하는 편이 낫습니다." },
+        { title: "인간관계운", score: scoreClamp(base + relationBonus), text: clashCount > 0 ? "상대의 말에 바로 반응하면 충돌이 생기기 쉽습니다. 오늘은 답장을 늦게 보내거나 한 번 검토한 뒤 말하는 방식이 좋습니다." : combineCount > 0 ? "합의 기운이 있어 대화와 협력이 비교적 부드럽습니다. 부탁, 조율, 화해에 유리합니다." : "크게 나쁘지 않은 무난한 관계 흐름입니다. 다만 내 기준을 상대에게 강하게 밀어붙이지 않는 것이 좋습니다." },
+        { title: "재물·소비운", score: scoreClamp(base + moneyBonus), text: rel.key === "재성" ? "현실 감각과 결과 중심 판단이 강해지는 날입니다. 필요한 지출과 불필요한 소비를 구분하기 좋습니다." : rel.key === "식상" ? "아이디어나 표현이 결과로 이어질 수 있습니다. 다만 충동구매는 피하고 기록 후 결정하는 편이 좋습니다." : "큰 재물운보다 관리운에 가깝습니다. 오늘은 돈을 벌기보다 새는 지출을 막는 쪽이 더 유리합니다." },
+        { title: "건강·컨디션운", score: scoreClamp(base - healthPenalty + 6), text: todayOverStrong ? `이미 강한 ${todayElement}${elementHanja[todayElement]} 기운이 반복되어 피로, 예민함, 과열을 조심해야 합니다. 무리한 일정은 줄이는 편이 좋습니다.` : missing.length > 0 ? `원국에서 부족한 기운은 ${missing.map(e => e + elementHanja[e]).join(", ")}입니다. 오늘은 생활 리듬을 일정하게 잡아 균형을 보완하는 것이 좋습니다.` : "오행 분포가 비교적 무난합니다. 과로만 피하면 컨디션을 안정적으로 끌고 갈 수 있습니다." },
+        { title: "감정·집중운", score: scoreClamp(base + focusBonus - clashCount * 3), text: rel.key === "관성" ? "해야 할 일이 분명할수록 집중이 올라옵니다. 자유롭게 공부하기보다 시간표와 기준을 정하는 편이 맞습니다." : rel.key === "인성" ? "생각이 깊어지는 날입니다. 읽고 이해하는 능력은 좋지만, 너무 오래 사색하면 실행이 늦어질 수 있습니다." : rel.key === "비겁" ? "자기주장이 강해질 수 있습니다. 승부욕은 도움이 되지만 비교심이 커지면 집중력이 흔들릴 수 있습니다." : "아이디어는 잘 나오지만 산만함도 같이 올 수 있습니다. 떠오르는 생각은 메모하고 바로 하던 일로 돌아오는 방식이 좋습니다." }
+      ];
+      return { fortunes, natalCounts, todayCounts, totalCounts, interactions: getInteractions(natal, today), relation: rel };
+    }
+    function renderFortune() {
+      const user = loadUser();
+      if (!user) return;
+      const natal = calculateSaju(user);
+      const today = calculateTodayFlow(new Date());
+      const result = buildFortune(user, natal, today);
+      renderPillars("myeongsikView", natal, natal.day.stem);
+      renderPillars("todayFlowView", today, natal.day.stem);
+      renderBars("natalElementBars", result.natalCounts, 8);
+      renderBars("totalElementBars", result.totalCounts, 16);
+      document.getElementById("interactionTags").innerHTML = result.interactions.map(t => `<span class="tag">${t}</span>`).join("");
+      document.getElementById("fortuneView").innerHTML = result.fortunes.map(f => `
+        <div class="fortune-card">
+          <div class="score">${f.score}점</div>
+          <h3>${f.title}</h3>
+          <p>${f.text}</p>
+        </div>
+      `).join("");
+      document.getElementById("dayMasterView").textContent = `일간 ${natal.day.stem.ko}${natal.day.stem.hanja} · ${natal.day.stem.element}${elementHanja[natal.day.stem.element]}`;
+      return result;
+    }
+    function saveAlarmTime() {
+      const user = loadUser();
+      if (!user) return;
+      user.alarmTime = document.getElementById("alarmTime").value || "08:00";
+      saveUser(user);
+      requestNotificationPermission();
+      scheduleDailyNotification();
+      renderAlarmInfo(user);
+    }
+    let notificationTimer = null;
+    function requestNotificationPermission() {
+      if (!("Notification" in window)) { setNotice("이 브라우저는 알림 기능을 지원하지 않습니다."); return; }
+      if (Notification.permission === "default") Notification.requestPermission().then(updateNotificationStatus);
+      else updateNotificationStatus(Notification.permission);
+    }
+    function setNotice(text) { const box = document.getElementById("notificationStatus"); if (box) box.textContent = text; }
+    function updateNotificationStatus(permission) {
+      if (permission === "granted") setNotice("알림 권한이 허용되었습니다. 단, HTML 파일이나 브라우저가 완전히 종료되어 있으면 브라우저 정책상 알림이 실행되지 않을 수 있습니다.");
+      else if (permission === "denied") setNotice("알림 권한이 차단되어 있습니다. 브라우저 설정에서 알림을 허용해야 합니다.");
+      else setNotice("알림 권한 허용이 필요합니다.");
+    }
+    function scheduleDailyNotification() {
+      const user = loadUser();
+      if (!user) return;
+      if (notificationTimer) clearTimeout(notificationTimer);
+      const [h, m] = (user.alarmTime || "08:00").split(":").map(Number);
+      const now = new Date();
+      const next = new Date();
+      next.setHours(h, m, 0, 0);
+      if (next <= now) next.setDate(next.getDate() + 1);
+      notificationTimer = setTimeout(() => { showFortuneNotification(); scheduleDailyNotification(); }, next.getTime() - now.getTime());
+    }
+    function showFortuneNotification() {
+      const user = loadUser();
+      if (!user || !("Notification" in window) || Notification.permission !== "granted") return;
+      const natal = calculateSaju(user);
+      const today = calculateTodayFlow(new Date());
+      const result = buildFortune(user, natal, today);
+      const total = result.fortunes.find(f => f.title === "총운");
+      new Notification(`${user.name}님의 오늘의 사주 운세`, { body: `총운 ${total.score}점 · ${today.day.ganjiKo}(${today.day.ganjiHanja}) 일진 · ${result.relation.key} 흐름`, tag: "daily-saju-fortune" });
+    }
+    function renderAlarmInfo(user) {
+      const alarm = user.alarmTime || "08:00";
+      document.getElementById("alarmInfoView").textContent = `운세 알림 ${alarm}`;
+      document.getElementById("alarmTime").value = alarm;
+    }
+    function renderApp() {
+      const user = loadUser();
+      const loginPage = document.getElementById("loginPage");
+      const homePage = document.getElementById("homePage");
+      if (!user) { loginPage.classList.remove("hidden"); homePage.classList.add("hidden"); return; }
+      loginPage.classList.add("hidden");
+      homePage.classList.remove("hidden");
+      document.getElementById("userNameView").textContent = user.name;
+      document.getElementById("birthInfoView").textContent = `${user.birthYear}.${pad(user.birthMonth)}.${pad(user.birthDay)} ${pad(user.birthHour)}:${pad(user.birthMinute)} ${user.timezone}`;
+      renderAlarmInfo(user);
+      renderFortune();
+      requestNotificationPermission();
+      scheduleDailyNotification();
+    }
+    window.addEventListener("load", renderApp);
+  </script>
+</body>
+</html>
